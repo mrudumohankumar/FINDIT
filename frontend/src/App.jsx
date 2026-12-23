@@ -1,0 +1,5 @@
+import { BrowserRouter,Routes,Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Navbar from './components/Navbar'; import ProtectedRoute from './components/ProtectedRoute';
+import Home from './pages/Home'; import Explore from './pages/Explore'; import Auth from './pages/Auth'; import Report from './pages/Report'; import Dashboard from './pages/Dashboard'; import ItemDetail from './pages/ItemDetail';
+export default function App(){return <BrowserRouter><AuthProvider><Navbar/><Routes><Route path="/" element={<Home/>}/><Route path="/explore" element={<Explore/>}/><Route path="/login" element={<Auth mode="login"/>}/><Route path="/register" element={<Auth mode="register"/>}/><Route path="/report" element={<ProtectedRoute><Report/></ProtectedRoute>}/><Route path="/dashboard" element={<ProtectedRoute><Dashboard/></ProtectedRoute>}/><Route path="/item/:id" element={<ItemDetail/>}/><Route path="*" element={<main className="page"><h1>Page not found</h1></main>}/></Routes><footer>© {new Date().getFullYear()} FINDIT. Built to bring things home.</footer></AuthProvider></BrowserRouter>}

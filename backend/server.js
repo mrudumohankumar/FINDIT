@@ -1,0 +1,37 @@
+import 'dotenv/config';
+import express from 'express';
+import http from 'http';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { connectDB } from './config/db.js';
+import authRoutes from './routes/auth.js';
+import itemRoutes from './routes/items.js';
+import messageRoutes from './routes/messages.js';
+import adminRoutes from './routes/admin.js';
+import { notFound, errorHandler } from './middleware/errors.js';
+const app = express();
+const server = http.createServer(app);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const allowed = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map(x => x.trim());
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin(origin, cb) {
+  if (!origin || allowed.includes(origin)) return cb(null, true);
+  return cb(new Error(`CORS blocked origin: ${origin}`));
+}, credentials: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(morgan('dev'));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.get('/api/health', (req,res) => res.json({ status: 'ok', app: 'FINDIT API' }));
+app.use('/api/auth', rateLimit({ windowMs: 15*60*1000, limit: 100 }), authRoutes);
+app.use('/api/items', itemRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/admin', adminRoutes);
+app.use(notFound);
+app.use(errorHandler);
+const PORT = process.env.PORT || 5000;
+connectDB().then(() => server.listen(PORT, () => console.log(`FINDIT API running on port ${PORT}`)))
+  .catch(err => { console.error('Startup failed:', err.message); process.exit(1); });
